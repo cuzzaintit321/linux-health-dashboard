@@ -6,6 +6,14 @@ A read-only, localhost dashboard for Linux memory, disk usage, uptime, load aver
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-blue) ![Dependencies](https://img.shields.io/badge/runtime-standard_library-green)
 
+## Contents
+
+- [Try it](#try-it)
+- [Design](#design)
+- [Remote viewing](#remote-viewing)
+- [Validation](#validation)
+- [What this demonstrates](#what-this-demonstrates)
+
 ## Try it
 
 Requires Python 3.11 or newer. Live host metrics require Linux; demo mode works without Docker or systemd.
