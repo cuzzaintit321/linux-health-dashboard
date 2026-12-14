@@ -107,7 +107,12 @@ class Collector:
 
 def handler_for(collector):
     class Handler(BaseHTTPRequestHandler):
+        timeout = 10
+
         def do_GET(self):
+            if self.headers.get('Host', '') not in {f'127.0.0.1:{self.server.server_port}', f'localhost:{self.server.server_port}', '127.0.0.1', 'localhost'}:
+                self.send_error(403, 'Invalid Host')
+                return
             if self.path == '/':
                 body, kind, status = (ROOT / 'index.html').read_bytes(), 'text/html; charset=utf-8', 200
             elif self.path == '/api/health':
@@ -122,6 +127,8 @@ def handler_for(collector):
             self.send_header('Content-Length', str(len(body)))
             self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
+            self.send_header('X-Frame-Options', 'DENY')
+            self.send_header('Referrer-Policy', 'no-referrer')
             self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'")
             self.end_headers()
             self.wfile.write(body)
