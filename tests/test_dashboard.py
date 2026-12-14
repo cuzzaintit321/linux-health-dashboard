@@ -13,6 +13,18 @@ class DashboardTests(unittest.TestCase):
         data = dashboard.memory_info('MemTotal: 1000 kB\nMemFree: 100 kB\nMemAvailable: 600 kB\n')
         self.assertEqual(data['percent'], 40)
 
+    def test_meminfo_skips_unrelated_or_malformed_lines(self):
+        data = dashboard.memory_info(
+            'MemTotal: 2048 kB\nunknown text\nSwapTotal: value\n'
+            'MemAvailable: 1024 kB\n')
+        self.assertEqual(data['percent'], 50.0)
+
+    def test_meminfo_rejects_invalid_totals_and_available(self):
+        with self.assertRaises(ValueError):
+            dashboard.memory_info('MemTotal: 0 kB\nMemAvailable: 0 kB')
+        with self.assertRaises(ValueError):
+            dashboard.memory_info('MemTotal: 100 kB\nMemAvailable: 200 kB')
+
     def test_docker_permission_failure_does_not_claim_empty_host(self):
         with patch.object(dashboard, 'command', return_value=(1, '')):
             self.assertFalse(dashboard.containers_info()['available'])

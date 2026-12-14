@@ -61,7 +61,7 @@ Then open http://127.0.0.1:8765 on your computer. Keep the Python process runnin
 python3 -m unittest discover -s tests -v
 ```
 
-Four automated tests cover memory accounting, unavailable Docker/systemd, the HTTP JSON route, and rejection of arbitrary file serving. Tests use controlled fixtures for unavailable services; they do not prove compatibility with every Docker or systemd version. `demo.json` contains fictional service/container data, never a capture of a personal server.
+Six automated tests cover memory accounting and malformed kernel counters, unavailable Docker/systemd, the HTTP JSON route, and rejection of arbitrary file serving. Tests use controlled fixtures for unavailable services; they do not prove compatibility with every Docker or systemd version. `demo.json` contains fictional service/container data, never a capture of a personal server.
 
 ## What this demonstrates
 
