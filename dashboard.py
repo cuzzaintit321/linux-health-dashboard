@@ -14,14 +14,27 @@ ROOT = Path(__file__).parent
 
 
 def memory_info(text):
+    """Parse required kernel counters; reject impossible totals safely."""
     values = {}
     for line in text.splitlines():
+        if ':' not in line:
+            continue
         key, value = line.split(':', 1)
-        values[key] = int(value.split()[0]) * 1024
+        if key not in {'MemTotal', 'MemAvailable', 'MemFree'}:
+            continue
+        parts = value.split()
+        if not parts:
+            continue
+        values[key] = int(parts[0]) * 1024
     total = values['MemTotal']
+    if total <= 0:
+        raise ValueError('MemTotal must be positive')
     available = values.get('MemAvailable', values.get('MemFree', 0))
-    return {'total': total, 'used': total - available,
-            'percent': round((total - available) / total * 100, 1)}
+    if not 0 <= available <= total:
+        raise ValueError('Available memory outside valid range')
+    used = total - available
+    return {'total': total, 'used': used,
+            'percent': round(used / total * 100, 1)}
 
 
 def command(args):
