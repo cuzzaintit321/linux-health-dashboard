@@ -1,10 +1,23 @@
 # Linux Health Dashboard
 
+[![Automated checks](https://github.com/cuzzaintit321/linux-health-dashboard/actions/workflows/checks.yml/badge.svg)](https://github.com/cuzzaintit321/linux-health-dashboard/actions/workflows/checks.yml)
+
 ![linux-health-dashboard project banner](docs/project-banner.webp)
 
 A read-only, localhost dashboard for Linux memory, disk usage, uptime, load averages, selected systemd services, and Docker containers. 
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-blue) ![Dependencies](https://img.shields.io/badge/runtime-standard_library-green)
+
+## Engineering overview
+
+A dependency-light host observability dashboard that samples Linux kernel counters and inspects systemd and Docker through bounded read-only operations. A separate demo fixture supports predictable review without exposing actual infrastructure data.
+
+**Source map**
+
+- [`dashboard.py`](dashboard.py) — Collector and local HTTP server.
+- [`index.html`](index.html) — Browser dashboard.
+- [`demo.json`](demo.json) — Fictional data fixture.
+- [`tests`](tests) — Collector and HTTP tests.
 
 ## Contents
 
