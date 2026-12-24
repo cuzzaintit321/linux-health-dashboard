@@ -1,0 +1,22 @@
+[project]
+name = "linux-health-dashboard"
+version = "0.2.0"
+description = "Read-only localhost Linux health dashboard using Python standard library only."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+dependencies = []
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "BLE", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.bandit]
+targets = ["dashboard.py"]
