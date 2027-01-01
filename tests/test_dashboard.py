@@ -133,6 +133,7 @@ class DashboardTests(unittest.TestCase):
         with (
             patch.object(dashboard.shutil, 'disk_usage', return_value=disk_usage),
             patch.object(dashboard.Path, 'read_text', return_value=''),
+            patch.object(dashboard.os, 'getloadavg', return_value=[1.0, 0.5, 0.25]),
             patch.object(dashboard, 'services_info', return_value=[]),
             patch.object(
                 dashboard,
@@ -143,8 +144,55 @@ class DashboardTests(unittest.TestCase):
             snap = dashboard.snapshot('/', [])
         self.assertIsNone(snap['memory'])
         self.assertIsNone(snap['uptime_seconds'])
-        self.assertIsNone(snap['load'])
+        self.assertEqual(snap['load'], [1.0, 0.5, 0.25])
         self.assertEqual(snap['disk']['percent'], 25.0)
+
+    def test_snapshot_keeps_proc_metrics_independent(self):
+        disk_usage = MagicMock(total=1000, used=250, free=750)
+        proc_samples = (
+            (
+                {
+                    'meminfo': 'MemTotal: 1000 kB\nMemAvailable: 400 kB\n',
+                    'uptime': 'not-a-number 100.0\n',
+                },
+                {
+                    'memory': {'total': 1024000, 'used': 614400, 'percent': 60.0},
+                    'uptime_seconds': None,
+                },
+            ),
+            (
+                {
+                    'meminfo': 'MemTotal: 0 kB\nMemAvailable: 0 kB\n',
+                    'uptime': '42.5 100.0\n',
+                },
+                {'memory': None, 'uptime_seconds': 42},
+            ),
+        )
+
+        for proc_files, expected in proc_samples:
+            with (
+                patch.object(dashboard.shutil, 'disk_usage', return_value=disk_usage),
+                patch.object(
+                    dashboard.Path,
+                    'read_text',
+                    side_effect=[
+                        proc_files['meminfo'],
+                        proc_files['uptime'],
+                    ],
+                ),
+                patch.object(dashboard.os, 'getloadavg', return_value=[1.0, 0.5, 0.25]),
+                patch.object(dashboard, 'services_info', return_value=[]),
+                patch.object(
+                    dashboard,
+                    'containers_info',
+                    return_value={'available': False, 'items': [], 'note': 'unavailable'},
+                ),
+            ):
+                snap = dashboard.snapshot('/', [])
+
+            for key, value in expected.items():
+                self.assertEqual(snap[key], value)
+            self.assertEqual(snap['load'], [1.0, 0.5, 0.25])
 
     def test_collector_demo_mode_and_error_recovery(self):
         collector = dashboard.Collector(15, '/', [], demo=True)

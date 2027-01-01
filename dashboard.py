@@ -188,8 +188,13 @@ def snapshot(disk_path: str = '/', services: Sequence[str] = ()) -> dict[str, An
     """Capture a single read-only host health snapshot."""
     disk = shutil.disk_usage(disk_path)
     disk_percent = round(disk.used / disk.total * 100, 1) if disk.total > 0 else 0.0
+
     try:
         memory = memory_info(Path('/proc/meminfo').read_text(encoding='utf-8'))
+    except (OSError, ValueError, KeyError, AttributeError, IndexError):
+        memory = None
+
+    try:
         uptime_tokens = Path('/proc/uptime').read_text(encoding='utf-8').split()
         if not uptime_tokens:
             raise ValueError('Empty /proc/uptime')
@@ -197,12 +202,16 @@ def snapshot(disk_path: str = '/', services: Sequence[str] = ()) -> dict[str, An
         if not math.isfinite(uptime_val) or uptime_val < 0:
             raise ValueError('Invalid uptime value')
         uptime: int | None = int(uptime_val)
+    except (OSError, ValueError, KeyError, AttributeError, IndexError):
+        uptime = None
+
+    try:
         raw_load = [float(val) for val in os.getloadavg()]
         if not all(math.isfinite(val) for val in raw_load):
             raise ValueError('Non-finite load average')
         load: list[float] | None = raw_load
     except (OSError, ValueError, KeyError, AttributeError, IndexError):
-        memory, uptime, load = None, None, None
+        load = None
     return {
         'captured_at': datetime.now(UTC).isoformat(),
         'disk': {
